@@ -1,0 +1,182 @@
+<view class="page cash-page">
+  <view class="cash-hero">
+    <text class="eyebrow">CASH LEDGER</text>
+    <text class="hero-title">现金流水</text>
+    <text class="hero-copy">收款与退款回冲提交后，由摊位管理者审核。</text>
+    <view class="hero-rule">只有审核通过的现金流水会计入每日营业额</view>
+  </view>
+
+  <view wx:if="{{ errorMessage }}" class="message-panel error-panel" role="alert">
+    <text>{{ errorMessage }}</text>
+  </view>
+  <view wx:if="{{ successMessage }}" class="message-panel success-panel">
+    <text>{{ successMessage }}</text>
+  </view>
+
+  <view wx:if="{{ loading && !selectedStall }}" class="card state-card">
+    <text>正在加载现金流水…</text>
+  </view>
+
+  <view wx:elif="{{ !loggedIn }}" class="card state-card">
+    <text class="state-title">请先登录</text>
+    <text class="muted">摊位经营者登录后才能提交现金流水。</text>
+    <button class="primary-button" bindtap="openMine">前往我的</button>
+  </view>
+
+  <view wx:elif="{{ !canCreate }}" class="card state-card">
+    <text class="state-title">当前身份无提交权限</text>
+    <text class="muted">现金补录由摊位经营者提交，摊位管理者负责审核。</text>
+  </view>
+
+  <view wx:elif="{{ !stalls.length }}" class="card state-card">
+    <text class="state-title">暂无可操作摊位</text>
+    <text class="muted">请联系公司管理人员检查合作关系。</text>
+  </view>
+
+  <block wx:else>
+    <view class="card stall-selector-card">
+      <text class="field-label">现金归属摊位</text>
+      <picker range="{{ stalls }}" range-key="label" value="{{ selectedIndex }}" bindchange="onStallChange">
+        <view class="picker-field">
+          <view class="picker-copy">
+            <text class="stall-name">{{ selectedStall.label }}</text>
+            <text class="muted">{{ selectedStall.meta }}</text>
+          </view>
+          <text class="picker-arrow">切换 ›</text>
+        </view>
+      </picker>
+      <text class="business-date">业务日：{{ today }}（当日现金）</text>
+    </view>
+
+    <view class="card cash-form-card">
+      <view class="section-heading">
+        <view>
+          <text class="section-title">提交现金凭证</text>
+          <text class="section-subtitle">金额以元为单位，保留两位小数</text>
+        </view>
+        <text class="pending-badge">待审核</text>
+      </view>
+
+      <view class="entry-type-grid">
+        <button
+          wx:for="{{ entryTypes }}"
+          wx:key="value"
+          class="entry-type-button {{ entryTypeIndex === index ? 'entry-type-active' : '' }}"
+          data-index="{{ index }}"
+          bindtap="selectEntryType"
+        >
+          <text class="entry-type-name">{{ item.label }}</text>
+          <text class="entry-type-description">{{ item.description }}</text>
+        </button>
+      </view>
+
+      <view class="field-group">
+        <text class="field-label">现金金额 <text class="required-mark">*</text></text>
+        <view class="amount-input-wrap">
+          <text class="currency-mark">¥</text>
+          <input
+            class="amount-input"
+            type="digit"
+            value="{{ amountYuan }}"
+            placeholder="0.00"
+            bindinput="onAmountInput"
+          />
+          <text class="amount-unit">元</text>
+        </view>
+      </view>
+
+      <view wx:if="{{ entryType === 'refund_reversal' }}" class="field-group refund-reference">
+        <text class="field-label">原收款信息 <text class="required-mark">*</text></text>
+        <textarea
+          class="textarea-field"
+          value="{{ originalReference }}"
+          maxlength="255"
+          auto-height
+          placeholder="请填原收款日期、时间、金额或其他可识别信息"
+          bindinput="onReferenceInput"
+        ></textarea>
+        <text class="refund-note">退款回冲不能跨自然月，通过后会减少当日营业额。</text>
+      </view>
+
+      <view class="field-group">
+        <text class="field-label">现金照片 <text class="required-mark">*</text></text>
+        <button wx:if="{{ !evidencePath }}" class="photo-button" bindtap="chooseEvidence">
+          <text class="photo-icon">+</text>
+          <view>
+            <text class="photo-title">拍摄或选择照片</text>
+            <text class="photo-help">JPG / PNG，最大 5MB</text>
+          </view>
+        </button>
+        <view wx:else class="evidence-card">
+          <image class="evidence-thumb" src="{{ evidencePath }}" mode="aspectFill" bindtap="previewSelectedEvidence"></image>
+          <view class="evidence-copy">
+            <text class="evidence-name">{{ evidenceName }}</text>
+            <text class="muted">{{ evidenceSizeLabel }} · 点击照片预览</text>
+          </view>
+          <button class="replace-button" bindtap="chooseEvidence">更换</button>
+        </view>
+      </view>
+
+      <view class="field-group">
+        <text class="field-label">补充说明（选填）</text>
+        <textarea
+          class="textarea-field"
+          value="{{ note }}"
+          maxlength="500"
+          auto-height
+          placeholder="例如：现金收款的时段、特殊情况"
+          bindinput="onNoteInput"
+        ></textarea>
+      </view>
+
+      <view wx:if="{{ submitStage }}" class="submit-stage">{{ submitStage }}</view>
+      <button
+        class="primary-button submit-button"
+        loading="{{ submitting }}"
+        disabled="{{ submitting }}"
+        bindtap="submitCash"
+      >
+        提交摊位管理者审核
+      </button>
+    </view>
+
+    <view class="history-heading">
+      <view>
+        <text class="section-title">今日提交记录</text>
+        <text class="section-subtitle">仅展示当前账号在该摊位的提交</text>
+      </view>
+      <text class="history-count">{{ total }} 笔</text>
+    </view>
+
+    <view wx:if="{{ loading && !entries.length }}" class="card history-empty">正在加载…</view>
+    <view wx:elif="{{ entries.length }}" class="history-list">
+      <view wx:for="{{ entries }}" wx:key="id" class="card ledger-card">
+        <view class="ledger-topline">
+          <view>
+            <text class="ledger-type">{{ item.type_label }}</text>
+            <text class="ledger-time">{{ item.submitted_label }} 提交</text>
+          </view>
+          <text class="ledger-amount {{ item.entry_type === 'refund_reversal' ? 'refund-amount' : '' }}">{{ item.amount_label }}</text>
+        </view>
+        <view class="ledger-detail">{{ item.detail_label }}</view>
+        <view wx:if="{{ item.review_note }}" class="review-note">审核意见：{{ item.review_note }}</view>
+        <view class="ledger-footer">
+          <text class="status-tag status-{{ item.status }}">{{ item.status_label }}</text>
+          <button
+            class="preview-button"
+            data-id="{{ item.evidence_attachment_id }}"
+            loading="{{ previewingId === item.evidence_attachment_id }}"
+            disabled="{{ previewingId }}"
+            bindtap="previewEntryEvidence"
+          >
+            查看凭证
+          </button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="card history-empty">
+      <text class="state-title">今日暂无提交</text>
+      <text class="muted">新提交的现金凭证会显示在这里。</text>
+    </view>
+  </block>
+</view>

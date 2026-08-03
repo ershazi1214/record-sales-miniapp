@@ -1,0 +1,32 @@
+{
+  "pages": ["pages/home/index", "pages/mine/index"],
+  "subpackages": [
+    {
+      "root": "subpackages/operator",
+      "pages": ["operations/index", "cash-ledger/index"]
+    },
+    {
+      "root": "subpackages/settlement",
+      "pages": ["list/index"]
+    },
+    {
+      "root": "subpackages/reporting",
+      "pages": ["dashboard/index"]
+    }
+  ],
+  "window": {
+    "navigationBarTitleText": "摊位营业额",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f5f2",
+    "backgroundTextStyle": "light"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于摊位经营者上班、下班定位打卡"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation"],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

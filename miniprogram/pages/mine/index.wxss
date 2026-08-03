@@ -1,0 +1,234 @@
+.mine-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.profile-heading {
+  display: flex;
+  gap: 22rpx;
+  align-items: center;
+}
+
+.profile-avatar {
+  display: flex;
+  width: 88rpx;
+  height: 88rpx;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28rpx;
+  color: #8f1c13;
+  background: #fbe9e7;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.profile-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.profile-name {
+  color: #2d1716;
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.role-row,
+.stall-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.role-tag {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  color: #8f1c13;
+  background: #fff0ee;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.error-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #efb9b5;
+  border-radius: 18rpx;
+  color: #8f1c13;
+  background: #fff1f0;
+  font-size: 24rpx;
+}
+
+.text-button {
+  min-width: 136rpx;
+  min-height: 72rpx;
+  padding: 0 12rpx;
+  color: #8f1c13;
+  background: transparent;
+  font-size: 24rpx;
+  line-height: 72rpx;
+}
+
+.text-button::after {
+  border: 0;
+}
+
+.dev-note {
+  color: #857370;
+  font-size: 22rpx;
+  line-height: 1.7;
+}
+
+.section-heading,
+.stall-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.identity-label {
+  color: #8f1c13;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.stall-status {
+  color: #857370;
+  font-size: 22rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.section-count {
+  color: #857370;
+  font-size: 24rpx;
+}
+
+.stall-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.stall-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.stall-code {
+  padding: 8rpx 14rpx;
+  border-radius: 12rpx;
+  color: #8f1c13;
+  background: #fbe9e7;
+  font-family: monospace;
+  font-size: 25rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+
+.status-tag {
+  padding: 7rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+}
+
+.relation-active {
+  color: #25633d;
+  background: #e8f6ed;
+}
+
+.relation-frozen {
+  color: #8a5b0a;
+  background: #fff5d9;
+}
+
+.relation-ended {
+  color: #5c6574;
+  background: #eef0f3;
+}
+
+.stall-name {
+  color: #2d1716;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.stall-market {
+  color: #6f5c59;
+  font-size: 25rpx;
+}
+
+.stall-meta text {
+  padding-right: 12rpx;
+  color: #857370;
+  font-size: 22rpx;
+}
+
+.access-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 16rpx;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.access-active {
+  color: #25633d;
+  background: #edf8f1;
+}
+
+.access-frozen {
+  color: #8a5b0a;
+  background: #fff7df;
+}
+
+.access-historical {
+  color: #6b5422;
+  background: #fff8e6;
+}
+
+.access-expired {
+  color: #6f5c59;
+  background: #f1eeeb;
+}
+
+.state-card {
+  display: flex;
+  min-height: 180rpx;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  text-align: center;
+}
+
+.state-title {
+  font-size: 28rpx;
+  font-weight: 700;
+}

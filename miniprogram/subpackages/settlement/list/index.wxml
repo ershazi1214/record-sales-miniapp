@@ -1,0 +1,144 @@
+<view class="page settlement-page">
+  <view class="settlement-hero">
+    <text class="eyebrow">MONTHLY SETTLEMENT</text>
+    <text class="hero-title">我的月度结算</text>
+    <text class="hero-subtitle">按关联摊位展示营业额、有效月和应分金额</text>
+    <view class="hero-metrics">
+      <view>
+        <text class="metric-label">当前列表应分</text>
+        <text class="metric-value">¥{{ totalShareLabel }}</text>
+      </view>
+      <view>
+        <text class="metric-label">待确认</text>
+        <text class="metric-value">{{ pendingCount }}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{ errorMessage }}" class="message-panel error-panel" role="alert">
+    <text>{{ errorMessage }}</text>
+    <button class="text-button" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:if="{{ successMessage }}" class="message-panel success-panel">
+    <text>{{ successMessage }}</text>
+  </view>
+
+  <view wx:if="{{ !loggedIn }}" class="card state-card">
+    <text class="state-title">请先登录</text>
+    <text class="muted">登录后才能查看与本人合作关系关联的结算单。</text>
+    <button class="primary-button" bindtap="openMine">前往我的</button>
+  </view>
+
+  <view wx:elif="{{ !canRead }}" class="card state-card">
+    <text class="state-title">当前身份无结算查看权限</text>
+    <text class="muted">摊位经营者身份不参与分润；投资、渠道或摊位合伙人可查看结算。</text>
+  </view>
+
+  <block wx:else>
+    <view class="card month-filter-card">
+      <text class="field-label">结算月份</text>
+      <picker
+        range="{{ monthOptions }}"
+        range-key="label"
+        value="{{ selectedMonthIndex }}"
+        bindchange="onMonthChange"
+      >
+        <view class="picker-field">
+          <text>{{ monthOptions[selectedMonthIndex].label }}</text>
+          <text class="picker-arrow">切换 ›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view wx:if="{{ loading && !settlements.length }}" class="card state-card">
+      <text>正在加载结算单…</text>
+    </view>
+
+    <view wx:elif="{{ settlements.length }}" class="settlement-list">
+      <view wx:for="{{ settlements }}" wx:key="id" class="card settlement-card status-{{ item.status }}">
+        <view class="settlement-heading">
+          <view>
+            <text class="settlement-month">{{ item.month }}</text>
+            <text class="settlement-meta">{{ item.line_count }} 条摊位分润明细</text>
+          </view>
+          <text class="status-pill status-pill-{{ item.status }}">{{ item.status_label }}</text>
+        </view>
+
+        <view class="amount-panel">
+          <view>
+            <text class="amount-label">关联营业额</text>
+            <text class="amount-value">¥{{ item.turnover_label }}</text>
+          </view>
+          <view class="share-column">
+            <text class="amount-label">本月应分</text>
+            <text class="share-value">¥{{ item.share_label }}</text>
+          </view>
+        </view>
+
+        <text class="deadline-copy">{{ item.confirmed_label }}</text>
+        <view wx:if="{{ item.dispute_reason }}" class="dispute-note">
+          <text class="note-title">已提交异议</text>
+          <text>{{ item.dispute_reason }}</text>
+        </view>
+        <view wx:if="{{ item.payment_reference }}" class="payment-note">
+          <text>付款凭证：{{ item.payment_reference }}</text>
+        </view>
+
+        <button class="detail-toggle" data-id="{{ item.id }}" bindtap="toggleDetail">
+          {{ item.expanded ? '收起摊位明细' : '查看摊位明细' }}
+        </button>
+
+        <view wx:if="{{ item.expanded }}" class="detail-area">
+          <view wx:for="{{ item.line_cards }}" wx:key="id" class="line-card">
+            <view class="line-heading">
+              <view>
+                <text class="line-stall">{{ item.stall_code }} · {{ item.stall_name }}</text>
+                <text class="line-market">{{ item.market_name }} · {{ item.role_label }}</text>
+              </view>
+              <text class="eligibility eligibility-{{ item.eligibility_state }}">{{ item.eligibility_label }}</text>
+            </view>
+            <view class="line-grid">
+              <view><text>营业额</text><strong>¥{{ item.turnover_label }}</strong></view>
+              <view><text>比例</text><strong>{{ item.rate_label }}</strong></view>
+              <view><text>应分</text><strong class="line-share">¥{{ item.share_label }}</strong></view>
+            </view>
+          </view>
+
+          <view wx:if="{{ item.can_act }}" class="action-panel">
+            <text class="action-title">在线确认</text>
+            <text class="action-hint">如数据无误可直接确认；如有问题，请填写原因后提交异议。</text>
+            <textarea
+              class="dispute-input"
+              value="{{ disputeReason }}"
+              maxlength="500"
+              auto-height
+              placeholder="有异议时填写，例如：比例与合同约定不一致"
+              bindinput="onDisputeInput"
+            ></textarea>
+            <view class="action-buttons">
+              <button
+                class="secondary-action"
+                data-id="{{ item.id }}"
+                loading="{{ processingId === item.id }}"
+                disabled="{{ processingId }}"
+                bindtap="dispute"
+              >提交异议</button>
+              <button
+                class="primary-action"
+                data-id="{{ item.id }}"
+                loading="{{ processingId === item.id }}"
+                disabled="{{ processingId }}"
+                bindtap="confirm"
+              >确认结算</button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="card state-card">
+      <text class="state-title">暂无结算单</text>
+      <text class="muted">结算单默认在次月 2 日生成；营业额不超过 10000 元时应分金额为 0。</text>
+    </view>
+  </block>
+</view>

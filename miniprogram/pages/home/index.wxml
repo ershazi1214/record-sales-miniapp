@@ -1,0 +1,37 @@
+<view class="page home-page">
+  <view class="hero card">
+    <text class="eyebrow">RECORD SALES</text>
+    <text class="title">摊位经营与收益</text>
+    <text class="muted">成都 · 关联摊位数据按权限展示</text>
+    <view class="status-row">
+      <text class="status-dot"></text>
+      <text>{{ serviceStatus }}</text>
+    </view>
+    <text class="payment-status">{{ paymentStatus }}</text>
+  </view>
+
+  <view class="summary-strip card">
+    <view>
+      <text class="summary-label">当前身份</text>
+      <text class="summary-value">{{ identityStatus }}</text>
+    </view>
+    <view class="summary-count">
+      <text>{{ linkedStallCount }}</text>
+      <text>关联摊位</text>
+    </view>
+  </view>
+
+  <view class="section-title">功能入口</view>
+  <view class="module-grid">
+    <button
+      wx:for="{{ modules }}"
+      wx:key="title"
+      class="module-card card"
+      data-url="{{ item.url }}"
+      bindtap="openModule"
+    >
+      <text class="module-title">{{ item.title }}</text>
+      <text class="module-description">{{ item.description }}</text>
+    </button>
+  </view>
+</view>

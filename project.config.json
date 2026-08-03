@@ -1,0 +1,19 @@
+{
+  "description": "菜市场摊位营业额系统微信小程序",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "useCompilerPlugins": ["typescript"],
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "trial",
+  "appid": "touristappid",
+  "projectname": "record-sales-miniapp",
+  "miniprogramRoot": "miniprogram/"
+}

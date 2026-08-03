@@ -1,0 +1,460 @@
+.settlement-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.settlement-hero {
+  padding: 36rpx;
+  border-radius: 28rpx;
+  color: #fff;
+  background:
+    radial-gradient(circle at 88% 8%, rgb(245 185 66 / 48%), transparent 34%),
+    linear-gradient(145deg, #351917, #8f1c13);
+  box-shadow: 0 18rpx 42rpx rgb(75 36 31 / 16%);
+}
+
+.eyebrow,
+.hero-title,
+.hero-subtitle,
+.metric-label,
+.metric-value,
+.field-label,
+.settlement-month,
+.settlement-meta,
+.amount-label,
+.amount-value,
+.share-value,
+.deadline-copy,
+.note-title,
+.line-stall,
+.line-market,
+.action-title,
+.action-hint {
+  display: block;
+}
+
+.eyebrow {
+  color: #ffd783;
+  font-size: 21rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.hero-title {
+  margin-top: 12rpx;
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.hero-subtitle {
+  margin-top: 10rpx;
+  color: #f5dedb;
+  font-size: 23rpx;
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18rpx;
+  margin-top: 30rpx;
+}
+
+.hero-metrics > view {
+  padding: 18rpx 20rpx;
+  border: 1rpx solid rgb(255 255 255 / 18%);
+  border-radius: 18rpx;
+  background: rgb(255 255 255 / 10%);
+}
+
+.metric-label {
+  color: #f5dedb;
+  font-size: 21rpx;
+}
+
+.metric-value {
+  margin-top: 8rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.message-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid;
+  border-radius: 18rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.error-panel {
+  border-color: #efb9b5;
+  color: #8f1c13;
+  background: #fff1f0;
+}
+
+.success-panel {
+  border-color: #b7dfc5;
+  color: #25633d;
+  background: #edf8f1;
+}
+
+.text-button {
+  padding: 0;
+  color: #8f1c13;
+  background: transparent;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 60rpx;
+}
+
+.text-button::after {
+  border: 0;
+}
+
+.state-card {
+  display: flex;
+  min-height: 260rpx;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18rpx;
+  text-align: center;
+}
+
+.state-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.month-filter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.field-label {
+  color: #5f4b48;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.picker-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid #ded3cc;
+  border-radius: 18rpx;
+  background: #fffdfa;
+  font-size: 27rpx;
+}
+
+.picker-arrow {
+  color: #8f1c13;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.settlement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22rpx;
+}
+
+.settlement-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.settlement-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8rpx;
+  height: 100%;
+  background: #ca8a04;
+  content: "";
+}
+
+.settlement-card.status-confirmed::before {
+  background: #2f7d4c;
+}
+
+.settlement-card.status-disputed::before {
+  background: #b42318;
+}
+
+.settlement-card.status-paid::before {
+  background: #475569;
+}
+
+.settlement-heading,
+.amount-panel,
+.line-heading,
+.action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.settlement-month {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.settlement-meta {
+  margin-top: 7rpx;
+  color: #857370;
+  font-size: 22rpx;
+}
+
+.status-pill,
+.eligibility {
+  padding: 8rpx 15rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  white-space: nowrap;
+}
+
+.status-pill-pending_confirmation {
+  color: #805400;
+  background: #fff4d4;
+}
+
+.status-pill-confirmed {
+  color: #25633d;
+  background: #e8f6ed;
+}
+
+.status-pill-disputed {
+  color: #8f1c13;
+  background: #fae8e6;
+}
+
+.status-pill-paid {
+  color: #334155;
+  background: #e8edf2;
+}
+
+.amount-panel {
+  margin-top: 26rpx;
+  padding: 22rpx;
+  border-radius: 18rpx;
+  background: #f8f5f1;
+}
+
+.share-column {
+  text-align: right;
+}
+
+.amount-label {
+  color: #857370;
+  font-size: 21rpx;
+}
+
+.amount-value,
+.share-value {
+  margin-top: 8rpx;
+  font-weight: 700;
+}
+
+.amount-value {
+  font-size: 29rpx;
+}
+
+.share-value {
+  color: #a51d14;
+  font-size: 36rpx;
+}
+
+.deadline-copy {
+  margin-top: 18rpx;
+  color: #786663;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+.dispute-note,
+.payment-note {
+  margin-top: 16rpx;
+  padding: 18rpx;
+  border-radius: 14rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+}
+
+.dispute-note {
+  color: #8f1c13;
+  background: #fff0ef;
+}
+
+.payment-note {
+  color: #334155;
+  background: #eef2f6;
+}
+
+.note-title {
+  font-weight: 700;
+}
+
+.detail-toggle {
+  width: 100%;
+  min-height: 80rpx;
+  margin-top: 20rpx;
+  border-radius: 16rpx;
+  color: #8f1c13;
+  background: #fff7f5;
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 80rpx;
+}
+
+.detail-toggle::after {
+  border-color: #e2beba;
+  border-radius: 16rpx;
+}
+
+.detail-area {
+  margin-top: 22rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx solid #ece3de;
+}
+
+.line-card {
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #eee7e2;
+}
+
+.line-card:last-child {
+  border-bottom: 0;
+}
+
+.line-heading {
+  align-items: flex-start;
+}
+
+.line-stall {
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.line-market {
+  margin-top: 7rpx;
+  color: #857370;
+  font-size: 21rpx;
+}
+
+.eligibility-eligible {
+  color: #25633d;
+  background: #e8f6ed;
+}
+
+.eligibility-threshold {
+  color: #667085;
+  background: #eff1f3;
+}
+
+.eligibility-exhausted {
+  color: #805400;
+  background: #fff4d4;
+}
+
+.line-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.line-grid view {
+  padding: 14rpx;
+  border-radius: 12rpx;
+  background: #faf8f5;
+}
+
+.line-grid text,
+.line-grid strong {
+  display: block;
+}
+
+.line-grid text {
+  color: #857370;
+  font-size: 20rpx;
+}
+
+.line-grid strong {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+}
+
+.line-share {
+  color: #a51d14;
+}
+
+.action-panel {
+  margin-top: 22rpx;
+  padding: 24rpx;
+  border-radius: 18rpx;
+  background: #fffaf7;
+}
+
+.action-title {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.action-hint {
+  margin-top: 8rpx;
+  color: #857370;
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+.dispute-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 126rpx;
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #ded3cc;
+  border-radius: 16rpx;
+  background: #fff;
+  font-size: 25rpx;
+  line-height: 1.6;
+}
+
+.action-buttons {
+  margin-top: 18rpx;
+}
+
+.primary-action,
+.secondary-action {
+  width: 100%;
+  min-height: 88rpx;
+  border-radius: 17rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 88rpx;
+}
+
+.primary-action {
+  color: #fff;
+  background: #b42318;
+}
+
+.secondary-action {
+  color: #8f1c13;
+  background: #fff;
+}
+
+.primary-action::after,
+.secondary-action::after {
+  border-color: #d9bbb7;
+  border-radius: 17rpx;
+}

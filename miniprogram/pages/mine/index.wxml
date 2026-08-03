@@ -1,0 +1,71 @@
+<view class="page mine-page">
+  <view class="card profile-card">
+    <view class="profile-heading">
+      <view class="profile-avatar">{{ userInitial }}</view>
+      <view class="profile-copy">
+        <text class="profile-name">{{ userName }}</text>
+        <text class="muted">{{ loggedIn ? '身份和数据范围由每条摊位合作关系决定' : '登录后查看身份和关联摊位' }}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{ roleLabels.length }}" class="role-row">
+      <text wx:for="{{ roleLabels }}" wx:key="*this" class="role-tag">{{ item }}</text>
+    </view>
+
+    <view wx:if="{{ errorMessage }}" class="error-panel" role="alert">
+      <text>{{ errorMessage }}</text>
+      <button class="text-button" bindtap="retry">重新加载</button>
+    </view>
+
+    <button
+      wx:if="{{ !loggedIn }}"
+      class="primary-button"
+      loading="{{ loading }}"
+      disabled="{{ loading }}"
+      bindtap="loginForDevelopment"
+    >
+      使用本地开发身份登录
+    </button>
+    <button wx:else class="secondary-button" bindtap="logout">退出当前账号</button>
+    <text class="dev-note">开发登录只在非生产后端可用，正式版本将替换为微信登录和手机号绑定。</text>
+  </view>
+
+  <view class="section-heading">
+    <text class="section-title">我的合作身份</text>
+    <text class="section-count">{{ partnerships.length }} 条</text>
+  </view>
+
+  <view wx:if="{{ loading && !partnerships.length }}" class="card state-card">
+    <text>正在加载账号与摊位信息…</text>
+  </view>
+
+  <view wx:elif="{{ loggedIn && partnerships.length }}" class="stall-list">
+    <view wx:for="{{ partnerships }}" wx:key="id" class="card stall-card">
+      <view class="stall-topline">
+        <text class="stall-code">{{ item.stall_code }}</text>
+        <text class="status-tag relation-{{ item.status }}">{{ item.relation_status_label }}</text>
+      </view>
+      <view class="identity-row">
+        <text class="identity-label">{{ item.role_label }}</text>
+        <text class="stall-status">摊位{{ item.stall_status_label }}</text>
+      </view>
+      <text class="stall-name">{{ item.stall_name || item.stall_id }}</text>
+      <text class="stall-market">{{ item.district_name }} · {{ item.market_name }}</text>
+      <view class="stall-meta">
+        <text>{{ item.ownership_label }}</text>
+        <text>{{ item.category || '品类待填写' }}</text>
+        <text>{{ item.store_no || '门店号待补录' }}</text>
+      </view>
+      <view class="access-note access-{{ item.access_state }}">
+        <text>{{ item.access_label }}</text>
+        <text wx:if="{{ item.end_date }}">数据截止日：{{ item.end_date }}</text>
+        <text wx:if="{{ item.end_reason }}">原因：{{ item.end_reason }}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="card state-card">
+    <text class="state-title">{{ loggedIn ? '暂无关联摊位' : '尚未获取数据权限' }}</text>
+    <text class="muted">{{ loggedIn ? '请联系公司管理人员检查合作关系。' : '请先完成登录。' }}</text>
+  </view>
+</view>

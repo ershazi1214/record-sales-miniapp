@@ -1,0 +1,181 @@
+<view class="page operations-page">
+  <view class="operations-hero">
+    <view>
+      <text class="eyebrow">DAILY OPERATIONS</text>
+      <text class="hero-title">今日经营</text>
+      <text class="hero-date">{{ today }} · 自然日</text>
+    </view>
+    <view class="hero-badge">{{ exists ? '已填报' : '待填报' }}</view>
+  </view>
+
+  <view wx:if="{{ errorMessage }}" class="message-panel error-panel" role="alert">
+    <text>{{ errorMessage }}</text>
+  </view>
+  <view wx:if="{{ successMessage }}" class="message-panel success-panel">
+    <text>{{ successMessage }}</text>
+  </view>
+
+  <view wx:if="{{ loading && !selectedStall }}" class="card state-card">
+    <text>正在加载经营数据…</text>
+  </view>
+
+  <view wx:elif="{{ !loggedIn }}" class="card state-card">
+    <text class="state-title">请先登录</text>
+    <text class="muted">登录后才能查看获授权的摊位并完成填报。</text>
+    <button class="primary-button" bindtap="openMine">前往我的</button>
+  </view>
+
+  <view wx:elif="{{ !canWrite && !canCheckIn }}" class="card state-card">
+    <text class="state-title">当前身份无操作权限</text>
+    <text class="muted">投资、渠道等查看型身份不可填报或打卡。</text>
+  </view>
+
+  <view wx:elif="{{ !stalls.length }}" class="card state-card">
+    <text class="state-title">暂无可操作摊位</text>
+    <text class="muted">请联系公司管理人员检查合作关系。</text>
+  </view>
+
+  <block wx:else>
+    <view class="card stall-selector-card">
+      <text class="field-label">当前摊位</text>
+      <picker range="{{ stalls }}" range-key="label" value="{{ selectedIndex }}" bindchange="onStallChange">
+        <view class="picker-field">
+          <view class="picker-copy">
+            <text class="stall-name">{{ selectedStall.label }}</text>
+            <text class="muted">{{ selectedStall.meta }}</text>
+          </view>
+          <text class="picker-arrow">切换 ›</text>
+        </view>
+      </picker>
+      <view class="stall-meta-row">
+        <text>计量单位：{{ selectedStall.unit === 'jin' ? '斤' : selectedStall.unit === 'kg' ? '公斤' : '件' }}</text>
+        <text>打卡范围：{{ selectedStall.check_in_radius_m }}m</text>
+      </view>
+    </view>
+
+    <view wx:if="{{ canCheckIn }}" class="card attendance-card">
+      <view class="section-heading">
+        <view>
+          <text class="section-title">定位打卡</text>
+          <text class="section-subtitle">{{ locationSummary }}</text>
+        </view>
+        <text class="location-state {{ outsideFence ? 'location-warning' : '' }}">{{ outsideFence ? '围栏外' : '主动定位' }}</text>
+      </view>
+
+      <view class="clock-actions">
+        <button
+          class="clock-button clock-in-button"
+          data-type="clock_in"
+          loading="{{ checking === 'clock_in' }}"
+          disabled="{{ clockedIn || checking }}"
+          bindtap="clock"
+        >
+          {{ clockedIn ? '已上班打卡' : '上班打卡' }}
+        </button>
+        <button
+          class="clock-button clock-out-button"
+          data-type="clock_out"
+          loading="{{ checking === 'clock_out' }}"
+          disabled="{{ clockedOut || checking }}"
+          bindtap="clock"
+        >
+          {{ clockedOut ? '已下班打卡' : '下班打卡' }}
+        </button>
+      </view>
+
+      <view class="field-group exception-field">
+        <text class="field-label">围栏外异常说明</text>
+        <textarea
+          class="textarea-field"
+          value="{{ exceptionReason }}"
+          maxlength="255"
+          auto-height
+          placeholder="仅在超出打卡范围时必填，例如：市场临时入口管制"
+          bindinput="onExceptionInput"
+        ></textarea>
+      </view>
+
+      <view wx:if="{{ attendance.length }}" class="attendance-list">
+        <view wx:for="{{ attendance }}" wx:key="id" class="attendance-item">
+          <view>
+            <text class="attendance-name">{{ item.check_label }}</text>
+            <text class="attendance-meta">{{ item.time_label }} · {{ item.distance_label }}</text>
+            <text wx:if="{{ item.exception_reason }}" class="attendance-reason">{{ item.exception_reason }}</text>
+          </view>
+          <text class="attendance-status {{ item.within_radius ? 'status-normal' : 'status-warning' }}">{{ item.state_label }}</text>
+        </view>
+      </view>
+      <view wx:else class="empty-inline">今日尚未打卡</view>
+    </view>
+
+    <view wx:if="{{ canWrite }}" class="card form-card">
+      <view class="section-heading">
+        <view>
+          <text class="section-title">经营填报</text>
+          <text class="section-subtitle">{{ submittedLabel }}</text>
+        </view>
+        <text class="required-note">数量可填 0</text>
+      </view>
+
+      <view class="field-group">
+        <text class="field-label">今日营业状态</text>
+        <picker range="{{ statusOptions }}" range-key="label" value="{{ statusIndex }}" bindchange="onStatusChange">
+          <view class="input-field picker-input">
+            <text>{{ statusOptions[statusIndex].label }}</text>
+            <text class="picker-arrow">选择 ›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view wx:if="{{ businessStatus !== 'normal' }}" class="field-group">
+        <text class="field-label">状态原因 <text class="required-mark">*</text></text>
+        <textarea
+          class="textarea-field"
+          value="{{ statusReason }}"
+          maxlength="255"
+          auto-height
+          placeholder="请说明暂停营业或未营业原因"
+          bindinput="onStatusReasonInput"
+        ></textarea>
+      </view>
+
+      <view class="quantity-grid">
+        <view class="field-group">
+          <text class="field-label">进货量 <text class="required-mark">*</text></text>
+          <view class="quantity-input-wrap">
+            <input
+              class="quantity-input"
+              type="digit"
+              value="{{ incomingQuantity }}"
+              placeholder="0"
+              bindinput="onIncomingInput"
+            />
+            <text>{{ selectedStall.unit === 'jin' ? '斤' : selectedStall.unit === 'kg' ? '公斤' : '件' }}</text>
+          </view>
+        </view>
+        <view class="field-group">
+          <text class="field-label">卖货量 <text class="required-mark">*</text></text>
+          <view class="quantity-input-wrap">
+            <input
+              class="quantity-input"
+              type="digit"
+              value="{{ soldQuantity }}"
+              placeholder="0"
+              bindinput="onSoldInput"
+            />
+            <text>{{ selectedStall.unit === 'jin' ? '斤' : selectedStall.unit === 'kg' ? '公斤' : '件' }}</text>
+          </view>
+        </view>
+      </view>
+
+      <button
+        class="primary-button submit-button"
+        loading="{{ saving }}"
+        disabled="{{ saving }}"
+        bindtap="saveOperation"
+      >
+        {{ exists ? '更新今日填报' : '保存今日填报' }}
+      </button>
+    </view>
+  </block>
+</view>
