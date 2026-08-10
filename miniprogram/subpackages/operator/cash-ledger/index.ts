@@ -27,6 +27,8 @@ const entryTypes: Array<{ label: string; value: CashEntryType; description: stri
   { label: '退款回冲', value: 'refund_reversal', description: '审核通过后减少营业额' },
 ]
 
+const initialToday = todayString()
+
 Page({
   data: {
     loading: true,
@@ -38,7 +40,10 @@ Page({
     errorMessage: '',
     successMessage: '',
     submitStage: '',
-    today: todayString(),
+    todayDate: initialToday,
+    businessDate: initialToday,
+    businessDateLabel: '今日',
+    businessDateHint: '记录当天现金',
     stalls: [] as StallOption[],
     selectedIndex: 0,
     selectedStall: null as StallOption | null,
@@ -107,12 +112,13 @@ Page({
     }
   },
 
-  async loadEntries(stall: StallOption) {
+  async loadEntries(stall: StallOption, businessDate?: string) {
+    const targetDate = businessDate || this.data.businessDate
     this.setData({ loading: true, errorMessage: '' })
     try {
       const result = await listCashLedger({
         stall_id: stall.id,
-        business_date: this.data.today,
+        business_date: targetDate,
         page: 1,
         page_size: 50,
       })
@@ -137,6 +143,26 @@ Page({
     const selectedStall = this.data.stalls[selectedIndex] ?? null
     this.setData({ selectedIndex, selectedStall, entries: [], total: 0, errorMessage: '' })
     if (selectedStall) void this.loadEntries(selectedStall)
+  },
+
+  onBusinessDateChange(event: WechatMiniprogram.CustomEvent<{ value: string }>) {
+    const businessDate = event.detail.value
+    if (!businessDate || businessDate > this.data.todayDate || businessDate === this.data.businessDate) {
+      return
+    }
+    this.setData({
+      businessDate,
+      businessDateLabel: formatBusinessDateLabel(businessDate, this.data.todayDate),
+      businessDateHint:
+        businessDate === this.data.todayDate
+          ? '记录当天现金'
+          : '补录历史现金，实际提交时间会单独保留',
+      entries: [],
+      total: 0,
+      errorMessage: '',
+      successMessage: '',
+    })
+    if (this.data.selectedStall) void this.loadEntries(this.data.selectedStall, businessDate)
   },
 
   selectEntryType(event: WechatMiniprogram.BaseEvent) {
@@ -213,6 +239,8 @@ Page({
   async submitCash() {
     const stall = this.data.selectedStall
     if (!stall) return
+    const businessDate = this.data.businessDate
+    const businessDateLabel = this.data.businessDateLabel
     const amountCents = yuanToCents(this.data.amountYuan)
     if (amountCents === null) {
       this.setData({ errorMessage: '请输入正确金额，最多两位小数且不超过 100 万元' })
@@ -238,7 +266,7 @@ Page({
       this.setData({ submitStage: '照片已上传，正在提交审核…' })
       await createCashLedger({
         stall_id: stall.id,
-        business_date: this.data.today,
+        business_date: businessDate,
         entry_type: this.data.entryType,
         amount_cents: amountCents,
         evidence_attachment_id: attachment.id,
@@ -252,10 +280,10 @@ Page({
         evidenceSizeLabel: '',
         originalReference: '',
         note: '',
-        successMessage: '现金流水已提交，等待摊位管理者审核',
+        successMessage: `${businessDateLabel}现金流水已提交，等待摊位管理者审核`,
       })
       wx.showToast({ title: '已提交审核', icon: 'success' })
-      await this.loadEntries(stall)
+      await this.loadEntries(stall, businessDate)
     } catch (error) {
       this.setData({ errorMessage: errorMessage(error, '现金流水提交失败') })
     } finally {
@@ -264,7 +292,7 @@ Page({
   },
 
   openMine() {
-    void wx.navigateTo({ url: '/pages/mine/index' })
+    void wx.switchTab({ url: '/pages/mine/index' })
   },
 })
 
@@ -302,6 +330,14 @@ function todayString() {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+function formatBusinessDateLabel(value: string, today: string) {
+  if (value === today) return '今日'
+  const [year, month, day] = value.split('-').map(Number)
+  const currentYear = Number(today.slice(0, 4))
+  if (!year || !month || !day) return value
+  return year === currentYear ? `${month}月${day}日` : `${year}年${month}月${day}日`
 }
 
 function errorMessage(error: unknown, fallback: string) {

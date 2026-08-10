@@ -1,8 +1,11 @@
 <view class="page reporting-page">
   <view class="reporting-hero">
-    <text class="eyebrow">STALL PERFORMANCE</text>
-    <text class="hero-title">关联摊位经营看板</text>
-    <text class="hero-subtitle">营业额、经营目标、趋势和本人范围排行</text>
+    <view>
+      <text class="hero-label">经营分析</text>
+      <text class="hero-title">摊位经营看板</text>
+      <text class="hero-subtitle">营业额、目标与趋势</text>
+    </view>
+    <view class="hero-chart"><view></view><view></view><view></view></view>
   </view>
 
   <view wx:if="{{ errorMessage }}" class="message-panel error-panel" role="alert">
@@ -12,25 +15,25 @@
 
   <view wx:if="{{ !loggedIn }}" class="card state-card">
     <text class="state-title">请先登录</text>
-    <text class="muted">登录后才能查看与本人合作关系关联的经营数据。</text>
-    <button class="primary-button" bindtap="openMine">前往我的</button>
+    <button class="primary-button compact-button" bindtap="openMine">前往我的</button>
   </view>
 
   <view wx:elif="{{ !canRead }}" class="card state-card">
     <text class="state-title">当前身份无经营看板权限</text>
-    <text class="muted">请联系公司管理人员核对合作身份和摊位授权。</text>
   </view>
 
   <view wx:elif="{{ !stalls.length }}" class="card state-card">
     <text class="state-title">暂无关联摊位</text>
-    <text class="muted">建立有效合作关系后，这里会自动显示可查看的摊位。</text>
   </view>
 
   <block wx:else>
     <view class="card report-controls">
-      <view class="period-toggle" aria-label="统计周期">
-        <button class="period-button {{ period === 'day' ? 'active' : '' }}" data-period="day" bindtap="changePeriod">日看板</button>
-        <button class="period-button {{ period === 'month' ? 'active' : '' }}" data-period="month" bindtap="changePeriod">月看板</button>
+      <view class="control-topline">
+        <text class="control-title">筛选条件</text>
+        <view class="period-toggle" aria-label="统计周期">
+          <button class="period-button {{ period === 'day' ? 'active' : '' }}" data-period="day" bindtap="changePeriod">日</button>
+          <button class="period-button {{ period === 'month' ? 'active' : '' }}" data-period="month" bindtap="changePeriod">月</button>
+        </view>
       </view>
 
       <view class="field-group">
@@ -81,7 +84,6 @@
         <view class="card metric-card cash-card">
           <text class="metric-label">审核现金收款</text>
           <text class="metric-value small-value">¥{{ overview.receipt_label }}</text>
-          <text class="metric-note">线上支付暂为 0</text>
         </view>
         <view class="card metric-card pending-card">
           <text class="metric-label">待审核现金</text>
@@ -91,7 +93,7 @@
       </view>
 
       <view class="card comparison-card">
-        <view class="section-heading"><text class="section-title">同比与环比</text><text class="section-copy">基期为 0 时不显示百分比</text></view>
+        <view class="section-heading"><text class="section-title">同比与环比</text></view>
         <view class="comparison-grid">
           <view><text class="comparison-label">{{ overview.previous_label }}</text><text class="comparison-value tone-{{ overview.previous_tone }}">{{ overview.previous_value }}</text></view>
           <view><text class="comparison-label">{{ overview.year_label }}</text><text class="comparison-value tone-{{ overview.year_tone }}">{{ overview.year_value }}</text></view>
@@ -99,22 +101,24 @@
       </view>
 
       <view class="card trend-card">
-        <view class="section-heading"><text class="section-title">营业额趋势</text><text class="section-copy">红色为营业额，金色为目标</text></view>
+        <view class="section-heading"><text class="section-title">营业额趋势</text></view>
         <view class="trend-legend"><text><text class="legend-dot turnover-dot"></text>营业额</text><text><text class="legend-dot target-dot"></text>目标</text></view>
         <view class="trend-list">
           <view wx:for="{{ trend }}" wx:key="date" class="trend-row">
-            <text class="trend-date">{{ item.label }}</text>
+            <view class="trend-row-heading">
+              <text class="trend-date">{{ item.label }}</text>
+              <view class="trend-values"><text>¥{{ item.turnover_label }}</text><text>目标 ¥{{ item.target_label }}</text></view>
+            </view>
             <view class="trend-bars">
               <view class="bar-track"><view class="bar turnover-bar" style="width: {{ item.turnover_width }}%;"></view></view>
               <view class="bar-track"><view class="bar target-bar" style="width: {{ item.target_width }}%;"></view></view>
             </view>
-            <view class="trend-values"><text>¥{{ item.turnover_label }}</text><text>目标 ¥{{ item.target_label }}</text></view>
           </view>
         </view>
       </view>
 
       <view class="card ranking-card">
-        <view class="section-heading"><text class="section-title">关联摊位排行</text><text class="section-copy">仅在本人有权范围内比较</text></view>
+        <view class="section-heading"><text class="section-title">关联摊位排行</text></view>
         <view wx:if="{{ rankings.length }}" class="ranking-list">
           <view wx:for="{{ rankings }}" wx:key="dimension_id" class="ranking-row {{ item.is_selected ? 'selected' : '' }}">
             <text class="ranking-number">{{ item.rank }}</text>
@@ -123,10 +127,6 @@
           </view>
         </view>
         <view wx:else class="empty-copy">当前范围暂无排行数据</view>
-      </view>
-
-      <view class="scope-note">
-        <text>营业额只统计审核通过的现金收款与退款回冲；真实微信、支付宝支付接入后再增加线上金额。</text>
       </view>
     </block>
   </block>

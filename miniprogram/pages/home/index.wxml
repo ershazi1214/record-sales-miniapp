@@ -1,27 +1,30 @@
 <view class="page home-page">
-  <view class="hero card">
-    <text class="eyebrow">RECORD SALES</text>
-    <text class="title">摊位经营与收益</text>
-    <text class="muted">成都 · 关联摊位数据按权限展示</text>
-    <view class="status-row">
-      <text class="status-dot"></text>
-      <text>{{ serviceStatus }}</text>
-    </view>
-    <text class="payment-status">{{ paymentStatus }}</text>
+  <view class="hero">
+    <text class="hero-kicker">摊位经营</text>
+    <text class="title">经营工作台</text>
+    <text class="hero-copy">随时掌握摊位经营与结算进度</text>
   </view>
 
   <view class="summary-strip card">
-    <view>
-      <text class="summary-label">当前身份</text>
-      <text class="summary-value">{{ identityStatus }}</text>
+    <view class="summary-main">
+      <view class="summary-icon"><view class="person-head"></view><view class="person-body"></view></view>
+      <view class="summary-copy">
+        <text class="summary-label">当前账号</text>
+        <text class="summary-value">{{ identityStatus }}</text>
+      </view>
     </view>
     <view class="summary-count">
       <text>{{ linkedStallCount }}</text>
-      <text>关联摊位</text>
+      <text>可查看摊位</text>
     </view>
   </view>
 
-  <view class="section-title">功能入口</view>
+  <view class="section-heading">
+    <view>
+      <text class="section-title">常用功能</text>
+      <text class="section-subtitle">经营、收款和结算一站处理</text>
+    </view>
+  </view>
   <view class="module-grid">
     <button
       wx:for="{{ modules }}"
@@ -30,8 +33,19 @@
       data-url="{{ item.url }}"
       bindtap="openModule"
     >
-      <text class="module-title">{{ item.title }}</text>
-      <text class="module-description">{{ item.description }}</text>
+      <view class="module-topline">
+        <view class="module-icon module-icon-{{ item.key }}">
+          <view wx:if="{{ item.key === 'dashboard' }}" class="chart-icon"><view></view><view></view><view></view></view>
+          <view wx:elif="{{ item.key === 'operations' }}" class="form-icon"><view></view><view></view><view></view></view>
+          <view wx:elif="{{ item.key === 'cash' }}" class="cash-icon">¥</view>
+          <view wx:else class="calendar-icon"><view></view></view>
+        </view>
+        <text class="module-arrow">›</text>
+      </view>
+      <view class="module-copy">
+        <text class="module-title">{{ item.title }}</text>
+        <text class="module-description">{{ item.description }}</text>
+      </view>
     </button>
   </view>
 </view>

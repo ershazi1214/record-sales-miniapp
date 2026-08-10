@@ -1,9 +1,9 @@
 <view class="page operations-page">
   <view class="operations-hero">
     <view>
-      <text class="eyebrow">DAILY OPERATIONS</text>
-      <text class="hero-title">今日经营</text>
-      <text class="hero-date">{{ today }} · 自然日</text>
+      <text class="hero-label">每日经营记录</text>
+      <text class="hero-title">经营填报</text>
+      <text class="hero-date">{{ today }}</text>
     </view>
     <view class="hero-badge">{{ exists ? '已填报' : '待填报' }}</view>
   </view>
@@ -21,18 +21,15 @@
 
   <view wx:elif="{{ !loggedIn }}" class="card state-card">
     <text class="state-title">请先登录</text>
-    <text class="muted">登录后才能查看获授权的摊位并完成填报。</text>
-    <button class="primary-button" bindtap="openMine">前往我的</button>
+    <button class="primary-button compact-button" bindtap="openMine">前往我的</button>
   </view>
 
   <view wx:elif="{{ !canWrite && !canCheckIn }}" class="card state-card">
     <text class="state-title">当前身份无操作权限</text>
-    <text class="muted">投资、渠道等查看型身份不可填报或打卡。</text>
   </view>
 
   <view wx:elif="{{ !stalls.length }}" class="card state-card">
     <text class="state-title">暂无可操作摊位</text>
-    <text class="muted">请联系公司管理人员检查合作关系。</text>
   </view>
 
   <block wx:else>

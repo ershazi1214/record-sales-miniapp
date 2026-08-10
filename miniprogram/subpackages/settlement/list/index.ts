@@ -206,7 +206,7 @@ Page({
   },
 
   openMine() {
-    void wx.navigateTo({ url: '/pages/mine/index' })
+    void wx.switchTab({ url: '/pages/mine/index' })
   },
 })
 

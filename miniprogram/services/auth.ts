@@ -65,16 +65,51 @@ interface DevLoginResponse {
   }
 }
 
+export interface WechatLoginResponse {
+  binding_required: boolean
+  binding_token?: string
+  access_token?: string
+  token_type?: string
+  expires_in?: number
+  auth_mode: 'wechat'
+  user?: {
+    id: string
+    name: string
+    roles: string[]
+  }
+}
+
 export async function loginForDevelopment() {
   const session = await request<DevLoginResponse>({
     url: '/miniapp/auth/dev-login',
     method: 'POST',
   })
-  const app = getApp<IAppOption>()
-  app.globalData.accessToken = session.access_token
-  app.globalData.user = session.user
-  wx.setStorageSync('record-sales-access-token', session.access_token)
+  saveSession(session.access_token, session.user)
   return session
+}
+
+export async function loginWithWechat() {
+  const code = await requestWechatLoginCode()
+  const result = await request<WechatLoginResponse>({
+    url: '/miniapp/auth/wechat-login',
+    method: 'POST',
+    data: { code },
+  })
+  saveWechatSession(result)
+  return result
+}
+
+export async function bindWechatPhone(bindingToken: string, phoneCode: string) {
+  const result = await request<WechatLoginResponse>({
+    url: '/miniapp/auth/wechat-bind-phone',
+    method: 'POST',
+    data: {
+      binding_token: bindingToken,
+      phone_code: phoneCode,
+    },
+  })
+  saveWechatSession(result)
+  return result
 }
 
 export async function getCurrentUser() {
@@ -93,4 +128,36 @@ export function clearSession() {
   app.globalData.accessToken = ''
   app.globalData.user = null
   wx.setStorageSync('record-sales-access-token', '')
+}
+
+function requestWechatLoginCode() {
+  return new Promise<string>((resolve, reject) => {
+    wx.login({
+      success(result) {
+        if (result.code) {
+          resolve(result.code)
+          return
+        }
+        reject(new Error('微信登录凭证获取失败，请重试'))
+      },
+      fail(error) {
+        reject(new Error(error.errMsg || '微信登录失败，请重试'))
+      },
+    })
+  })
+}
+
+function saveWechatSession(result: WechatLoginResponse) {
+  if (result.binding_required) return
+  if (!result.access_token || !result.user) {
+    throw new Error('登录响应缺少账号信息，请重试')
+  }
+  saveSession(result.access_token, result.user)
+}
+
+function saveSession(accessToken: string, user: { id: string; name: string; roles: string[] }) {
+  const app = getApp<IAppOption>()
+  app.globalData.accessToken = accessToken
+  app.globalData.user = user
+  wx.setStorageSync('record-sales-access-token', accessToken)
 }

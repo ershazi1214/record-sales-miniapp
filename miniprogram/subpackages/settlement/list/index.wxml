@@ -1,8 +1,8 @@
 <view class="page settlement-page">
   <view class="settlement-hero">
-    <text class="eyebrow">MONTHLY SETTLEMENT</text>
-    <text class="hero-title">我的月度结算</text>
-    <text class="hero-subtitle">按关联摊位展示营业额、有效月和应分金额</text>
+    <text class="hero-label">收益结算</text>
+    <text class="hero-title">月度结算</text>
+    <text class="hero-subtitle">查看关联摊位结算进度</text>
     <view class="hero-metrics">
       <view>
         <text class="metric-label">当前列表应分</text>
@@ -25,13 +25,11 @@
 
   <view wx:if="{{ !loggedIn }}" class="card state-card">
     <text class="state-title">请先登录</text>
-    <text class="muted">登录后才能查看与本人合作关系关联的结算单。</text>
-    <button class="primary-button" bindtap="openMine">前往我的</button>
+    <button class="primary-button compact-button" bindtap="openMine">前往我的</button>
   </view>
 
   <view wx:elif="{{ !canRead }}" class="card state-card">
     <text class="state-title">当前身份无结算查看权限</text>
-    <text class="muted">摊位经营者身份不参与分润；投资、渠道或摊位合伙人可查看结算。</text>
   </view>
 
   <block wx:else>
@@ -98,9 +96,9 @@
               <text class="eligibility eligibility-{{ item.eligibility_state }}">{{ item.eligibility_label }}</text>
             </view>
             <view class="line-grid">
-              <view><text>营业额</text><strong>¥{{ item.turnover_label }}</strong></view>
-              <view><text>比例</text><strong>{{ item.rate_label }}</strong></view>
-              <view><text>应分</text><strong class="line-share">¥{{ item.share_label }}</strong></view>
+              <view><text>营业额</text><text class="line-value">¥{{ item.turnover_label }}</text></view>
+              <view><text>比例</text><text class="line-value">{{ item.rate_label }}</text></view>
+              <view><text>应分</text><text class="line-value line-share">¥{{ item.share_label }}</text></view>
             </view>
           </view>
 

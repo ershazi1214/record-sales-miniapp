@@ -1,10 +1,15 @@
 import {
+  bindWechatPhone,
   clearSession,
   getCurrentUser,
   loginForDevelopment,
+  loginWithWechat,
   type CurrentUser,
+  type LinkedStall,
   type Partnership,
 } from '../../services/auth'
+import { env } from '../../config/env'
+import { ApiRequestError } from '../../services/request'
 
 interface PartnershipCard extends Partnership {
   role_label: string
@@ -13,6 +18,12 @@ interface PartnershipCard extends Partnership {
   ownership_label: string
   access_label: string
   access_state: 'active' | 'frozen' | 'historical' | 'expired'
+}
+
+interface StallCard extends LinkedStall {
+  status_label: string
+  ownership_label: string
+  role_labels: string[]
 }
 
 Page({
@@ -24,6 +35,11 @@ Page({
     userInitial: '未',
     roleLabels: [] as string[],
     authMode: '',
+    bindingRequired: false,
+    bindingToken: '',
+    loginMessage: '',
+    developmentLoginEnabled: env.enableDevelopmentLogin,
+    stalls: [] as StallCard[],
     partnerships: [] as PartnershipCard[],
   },
 
@@ -46,6 +62,61 @@ Page({
     }
   },
 
+  async loginWithWechat() {
+    this.setData({ loading: true, errorMessage: '', loginMessage: '' })
+    try {
+      const result = await loginWithWechat()
+      if (result.binding_required) {
+        this.setData({
+          bindingRequired: true,
+          bindingToken: result.binding_token ?? '',
+          userName: '待认领账号',
+          userInitial: '微',
+          authMode: 'wechat',
+          loginMessage: '请授权手机号完成账号认领。',
+        })
+        return
+      }
+      await this.loadProfile(false)
+    } catch (error) {
+      this.setData({ errorMessage: errorMessage(error, '微信登录失败，请重试') })
+    } finally {
+      this.setData({ loading: false })
+    }
+  },
+
+  async authorizePhone(event: WechatMiniprogram.CustomEvent<GetPhoneNumberDetail>) {
+    const phoneCode = event.detail.code
+    if (!phoneCode) {
+      this.setData({
+        errorMessage: '你已取消手机号授权，无法完成账号认领。',
+      })
+      return
+    }
+    if (!this.data.bindingToken) {
+      this.setData({
+        bindingRequired: false,
+        errorMessage: '登录凭证已失效，请重新点击微信登录。',
+      })
+      return
+    }
+    this.setData({ loading: true, errorMessage: '' })
+    try {
+      await bindWechatPhone(this.data.bindingToken, phoneCode)
+      await this.loadProfile(false)
+    } catch (error) {
+      const bindingExpired =
+        error instanceof ApiRequestError && error.code === 'WECHAT_BINDING_EXPIRED'
+      this.setData({
+        bindingRequired: bindingExpired ? false : true,
+        bindingToken: bindingExpired ? '' : this.data.bindingToken,
+        errorMessage: errorMessage(error, '手机号认领失败，请重试或联系公司管理员'),
+      })
+    } finally {
+      this.setData({ loading: false })
+    }
+  },
+
   async loadProfile(showLoading = true) {
     if (showLoading) this.setData({ loading: true })
     this.setData({ errorMessage: '' })
@@ -59,6 +130,7 @@ Page({
         userName: '登录状态已失效',
         userInitial: '未',
         roleLabels: [],
+        stalls: [],
         partnerships: [],
         errorMessage: error instanceof Error ? error.message : '账号信息加载失败',
       })
@@ -68,12 +140,27 @@ Page({
   },
 
   applyUser(user: CurrentUser) {
+    const roleLabels = user.roles.map(roleLabel)
     this.setData({
       loggedIn: true,
       userName: user.name,
       userInitial: user.name.slice(0, 1),
-      roleLabels: user.roles.map(roleLabel),
+      roleLabels,
       authMode: user.auth_mode,
+      bindingRequired: false,
+      bindingToken: '',
+      loginMessage: '',
+      stalls: user.stalls.map((stall) => {
+        const partnershipRoleLabels = user.partnerships
+          .filter((partnership) => partnership.stall_id === stall.id)
+          .map((partnership) => roleLabel(partnership.role_code))
+        return {
+          ...stall,
+          status_label: stallStatusLabel(stall.status),
+          ownership_label: stall.ownership_type === 'company_owned' ? '公司自营' : '投资建设',
+          role_labels: [...new Set(partnershipRoleLabels.length ? partnershipRoleLabels : roleLabels)],
+        }
+      }),
       partnerships: user.partnerships.map((partnership) => ({
         ...partnership,
         role_label: roleLabel(partnership.role_code),
@@ -87,7 +174,11 @@ Page({
   },
 
   retry() {
-    void this.loadProfile()
+    if (this.data.loggedIn) {
+      void this.loadProfile()
+      return
+    }
+    void this.loginWithWechat()
   },
 
   logout() {
@@ -99,6 +190,10 @@ Page({
       userInitial: '未',
       roleLabels: [],
       authMode: '',
+      bindingRequired: false,
+      bindingToken: '',
+      loginMessage: '',
+      stalls: [],
       partnerships: [],
     })
   },
@@ -118,7 +213,7 @@ function roleLabel(role: string) {
   }[role] ?? role
 }
 
-function stallStatusLabel(status: Partnership['stall_status']) {
+function stallStatusLabel(status: LinkedStall['status']) {
   return {
     preparing: '筹备中',
     operating: '营业中',
@@ -160,4 +255,8 @@ function todayString() {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback
 }

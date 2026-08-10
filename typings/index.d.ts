@@ -43,10 +43,24 @@ interface NavigateToOption {
   url: string
 }
 
+interface SwitchTabOption {
+  url: string
+}
+
 interface LocationSuccessResult {
   latitude: number
   longitude: number
   accuracy: number
+}
+
+interface LoginSuccessResult {
+  code: string
+  errMsg: string
+}
+
+interface GetPhoneNumberDetail {
+  code?: string
+  errMsg: string
 }
 
 interface ChooseMediaTempFile {
@@ -77,6 +91,11 @@ interface ShowModalSuccessResult {
 interface WxApi {
   getStorageSync<T>(key: string): T
   setStorageSync(key: string, value: unknown): void
+  login(options: {
+    timeout?: number
+    success?: (result: LoginSuccessResult) => void
+    fail?: (error: { errMsg: string }) => void
+  }): void
   request<T>(options: {
     url: string
     method?: WechatMiniprogram.RequestOption["method"]
@@ -138,6 +157,7 @@ interface WxApi {
     fail?: (error: { errMsg: string }) => void
   }): void
   navigateTo(options: NavigateToOption): Promise<unknown>
+  switchTab(options: SwitchTabOption): Promise<unknown>
   stopPullDownRefresh(): void
 }
 

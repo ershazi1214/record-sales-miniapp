@@ -1,9 +1,11 @@
 <view class="page cash-page">
   <view class="cash-hero">
-    <text class="eyebrow">CASH LEDGER</text>
-    <text class="hero-title">现金流水</text>
-    <text class="hero-copy">收款与退款回冲提交后，由摊位管理者审核。</text>
-    <view class="hero-rule">只有审核通过的现金流水会计入每日营业额</view>
+    <view>
+      <text class="hero-label">现金补录</text>
+      <text class="hero-title">收款与退款回冲</text>
+      <text class="hero-copy">提交后由摊位管理者审核</text>
+    </view>
+    <view class="hero-icon">¥</view>
   </view>
 
   <view wx:if="{{ errorMessage }}" class="message-panel error-panel" role="alert">
@@ -19,18 +21,15 @@
 
   <view wx:elif="{{ !loggedIn }}" class="card state-card">
     <text class="state-title">请先登录</text>
-    <text class="muted">摊位经营者登录后才能提交现金流水。</text>
-    <button class="primary-button" bindtap="openMine">前往我的</button>
+    <button class="primary-button compact-button" bindtap="openMine">前往我的</button>
   </view>
 
   <view wx:elif="{{ !canCreate }}" class="card state-card">
     <text class="state-title">当前身份无提交权限</text>
-    <text class="muted">现金补录由摊位经营者提交，摊位管理者负责审核。</text>
   </view>
 
   <view wx:elif="{{ !stalls.length }}" class="card state-card">
     <text class="state-title">暂无可操作摊位</text>
-    <text class="muted">请联系公司管理人员检查合作关系。</text>
   </view>
 
   <block wx:else>
@@ -45,14 +44,34 @@
           <text class="picker-arrow">切换 ›</text>
         </view>
       </picker>
-      <text class="business-date">业务日：{{ today }}（当日现金）</text>
+      <view class="field-group business-date-field">
+        <view>
+          <text class="field-label">业务日期 <text class="required-mark">*</text></text>
+          <text class="business-date-help">{{ businessDateHint }}</text>
+        </view>
+        <picker
+          mode="date"
+          value="{{ businessDate }}"
+          end="{{ todayDate }}"
+          disabled="{{ submitting }}"
+          bindchange="onBusinessDateChange"
+        >
+          <view class="picker-field">
+            <view class="picker-copy">
+              <text class="business-date-value">{{ businessDate }}</text>
+              <text class="muted">{{ businessDateLabel }}</text>
+            </view>
+            <text class="picker-arrow">选择 ›</text>
+          </view>
+        </picker>
+      </view>
     </view>
 
     <view class="card cash-form-card">
       <view class="section-heading">
         <view>
           <text class="section-title">提交现金凭证</text>
-          <text class="section-subtitle">金额以元为单位，保留两位小数</text>
+          <text class="section-subtitle">金额以元为单位，审核后计入 {{ businessDate }}</text>
         </view>
         <text class="pending-badge">待审核</text>
       </view>
@@ -142,8 +161,7 @@
 
     <view class="history-heading">
       <view>
-        <text class="section-title">今日提交记录</text>
-        <text class="section-subtitle">仅展示当前账号在该摊位的提交</text>
+        <text class="section-title">{{ businessDateLabel }}提交记录</text>
       </view>
       <text class="history-count">{{ total }} 笔</text>
     </view>
@@ -175,8 +193,8 @@
       </view>
     </view>
     <view wx:else class="card history-empty">
-      <text class="state-title">今日暂无提交</text>
-      <text class="muted">新提交的现金凭证会显示在这里。</text>
+      <text class="state-title">{{ businessDateLabel }}暂无提交</text>
+      <text class="muted">该业务日提交的现金凭证会显示在这里。</text>
     </view>
   </block>
 </view>

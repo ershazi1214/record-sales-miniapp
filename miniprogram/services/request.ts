@@ -13,6 +13,17 @@ interface ApiErrorEnvelope {
   request_id?: string
 }
 
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+    readonly statusCode: number,
+  ) {
+    super(message)
+    this.name = 'ApiRequestError'
+  }
+}
+
 interface RequestOptions {
   url: string
   method?: WechatMiniprogram.RequestOption['method']
@@ -45,7 +56,13 @@ export function request<T>(options: RequestOptions): Promise<T> {
         }
 
         const body = response.data as ApiEnvelope<T> & ApiErrorEnvelope
-        reject(new Error(body.error?.message ?? `请求失败：${response.statusCode}`))
+        reject(
+          new ApiRequestError(
+            body.error?.message ?? `请求失败：${response.statusCode}`,
+            body.error?.code ?? 'REQUEST_FAILED',
+            response.statusCode,
+          ),
+        )
       },
       fail(error) {
         reject(new Error(error.errMsg))
@@ -74,7 +91,13 @@ export function upload<T>(options: UploadOptions): Promise<T> {
             resolve(body.data)
             return
           }
-          reject(new Error(body.error?.message ?? `上传失败：${response.statusCode}`))
+          reject(
+            new ApiRequestError(
+              body.error?.message ?? `上传失败：${response.statusCode}`,
+              body.error?.code ?? 'UPLOAD_FAILED',
+              response.statusCode,
+            ),
+          )
         } catch {
           reject(new Error('上传响应格式不正确'))
         }

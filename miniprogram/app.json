@@ -15,11 +15,31 @@
     }
   ],
   "window": {
-    "navigationBarTitleText": "摊位营业额",
+    "navigationBarTitleText": "摊位经营",
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f7f5f2",
+    "backgroundColor": "#f6f5f3",
     "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#7f7471",
+    "selectedColor": "#b42318",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/mine.png",
+        "selectedIconPath": "assets/tabbar/mine-active.png"
+      }
+    ]
   },
   "permission": {
     "scope.userLocation": {
