@@ -151,24 +151,28 @@
 }
 
 .period-toggle {
-  display: grid;
+  display: flex;
   width: 208rpx;
-  flex: 0 0 auto;
-  grid-template-columns: repeat(2, 1fr);
+  min-width: 208rpx;
+  flex: 0 0 208rpx;
   gap: 6rpx;
   padding: 6rpx;
+  overflow: hidden;
   border-radius: 16rpx;
   background: #f0edeb;
 }
 
 .period-button {
   display: flex;
-  width: 100%;
+  width: 0;
   min-width: 0;
+  max-width: none;
   min-height: 64rpx;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  padding: 0 12rpx;
+  margin: 0;
+  padding: 0;
   border-radius: 11rpx;
   color: #766d6a;
   background: transparent;
